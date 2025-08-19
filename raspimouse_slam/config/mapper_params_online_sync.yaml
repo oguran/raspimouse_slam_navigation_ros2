@@ -10,6 +10,8 @@ slam_toolbox:
     ceres_trust_strategy: LEVENBERG_MARQUARDT
     ceres_dogleg_type: TRADITIONAL_DOGLEG
     ceres_loss_function: None
+    # スレッド数を適切に制限してCeresの警告を回避
+    ceres_num_threads: 8
 
     # Toolbox Params: https://github.com/SteveMacenski/slam_toolbox/tree/foxy-devel#toolbox-params
     odom_frame: odom
@@ -22,12 +24,15 @@ slam_toolbox:
     throttle_scans: 1
     # if 0 never publishes odometry
     transform_publish_period: 0.02
-    map_update_interval: 2.5
+    # マップ更新頻度を下げて安定性向上
+    map_update_interval: 5.0
     # 2D占有マップの分解能。1m四方のフィールドで動かすため、分解能を上げる
     resolution: 0.01
     # LiDARの最大レンジ: URG: 5.6 m, LDS-01: 3.5 m, RPLiDAR: 12 m
-    max_laser_range: 12.0 
-    minimum_time_interval: 0.5
+    # レーザー範囲を制限して処理負荷軽減
+    max_laser_range: 8.0 
+    # 最小移動間隔を延長してノイズ除去
+    minimum_time_interval: 1.0
     transform_timeout: 0.2
     tf_buffer_duration: 30.
     # program needs a larger stack size to serialize large maps
@@ -37,18 +42,25 @@ slam_toolbox:
     # Matcher Params: https://github.com/SteveMacenski/slam_toolbox/tree/foxy-devel#matcher-params
     use_scan_matching: true
     use_scan_barycenter: true
-    minimum_travel_distance: 0.15 
-    minimum_travel_heading: 0.5
+    # 移動距離閾値を上げて頻繁な処理を避ける
+    minimum_travel_distance: 0.25 
+    # 回転閾値を上げて頻繁な処理を避ける
+    minimum_travel_heading: 0.8
     scan_buffer_size: 10
     scan_buffer_maximum_scan_distance: 10.0
     link_match_minimum_response_fine: 0.1  
     link_scan_maximum_distance: 1.0
-    loop_search_maximum_distance: 2.5
+    # ループクロージャー検索距離を制限
+    loop_search_maximum_distance: 2.0
+    # ループクロージャーを保守的に設定
     do_loop_closing: true 
-    loop_match_minimum_chain_size: 10           
-    loop_match_maximum_variance_coarse: 3.0  
-    loop_match_minimum_response_coarse: 0.35    
-    loop_match_minimum_response_fine: 0.45
+    # ループクロージャーのチェーンサイズを増加（より確実な判定）
+    loop_match_minimum_chain_size: 15           
+    # 分散許容値を厳しく設定（急激な変化を抑制）
+    loop_match_maximum_variance_coarse: 2.0  
+    # ループクロージャーの閾値を厳しく設定
+    loop_match_minimum_response_coarse: 0.45    
+    loop_match_minimum_response_fine: 0.55
 
     # Correlation Parameters - Correlation Parameters
     correlation_search_space_dimension: 0.5
@@ -56,7 +68,8 @@ slam_toolbox:
     correlation_search_space_smear_deviation: 0.1 
 
     # Correlation Parameters - Loop Closure Parameters
-    loop_search_space_dimension: 8.0
+    # ループクロージャー検索空間を縮小
+    loop_search_space_dimension: 6.0
     loop_search_space_resolution: 0.05
     loop_search_space_smear_deviation: 0.03
 
@@ -69,3 +82,8 @@ slam_toolbox:
     minimum_angle_penalty: 0.9
     minimum_distance_penalty: 0.5
     use_response_expansion: true
+    
+    # 最適化頻度を制限して安定性向上
+    optimization_frequency: 3.0
+    # 最適化間隔を延長
+    optimization_interval: 2.0
